@@ -1,15 +1,19 @@
 {
-  "name": "Manajemen Ruangan Paroki HKY",
+  "name": "Manajemen Ruangan - Paroki HKY",
   "short_name": "Ruangan HKY",
+  "description": "Sistem Manajemen & Reservasi Ruangan Paroki Hati Kudus Yesus",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#1e3a8a",
   "theme_color": "#1e3a8a",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2319/2319177.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/2913/2913008.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
