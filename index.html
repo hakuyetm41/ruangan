@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#1e3a8a">
   <title>Manajemen Ruangan - Paroki Hati Kudus Yesus</title>
 
-  <!-- Tag Pratinjau Link WhatsApp & Media Sosial (Open Graph) -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hakuyetm41.github.io/ruangan/">
   <meta property="og:title" content="Manajemen Ruangan - Paroki Hati Kudus Yesus">
@@ -21,9 +20,63 @@
   <link rel="manifest" href="./manifest.json">
 
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { width: 100%; height: 100%; overflow: hidden; background-color: #f1f5f9; }
     iframe { display: block; width: 100%; height: 100%; border: none; }
+
+    /* Pop-up Banner Instalasi PWA */
+    .pwa-popup {
+      position: fixed;
+      bottom: 18px;
+      left: 16px;
+      right: 16px;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+      border: 1px solid #cbd5e1;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 99999;
+      animation: slideUp 0.35s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .pwa-popup img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .pwa-info { flex: 1; min-width: 0; }
+    .pwa-title { font-size: 14px; font-weight: 700; color: #1e3a8a; margin-bottom: 2px; }
+    .pwa-desc { font-size: 12px; color: #475569; line-height: 1.35; }
+    .pwa-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .btn-pwa-install {
+      background: #1e3a8a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-pwa-close {
+      background: transparent;
+      color: #64748b;
+      border: none;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -33,12 +86,67 @@
     allowfullscreen>
   </iframe>
 
+  <!-- Pop-up Instal Aplikasi -->
+  <div id="pwaInstallBanner" class="pwa-popup">
+    <img src="./icon.png" alt="Logo HKY">
+    <div class="pwa-info">
+      <div class="pwa-title">Instal Aplikasi Ruangan HKY</div>
+      <div class="pwa-desc" id="pwaInstallDesc">Pasang di layar utama ponsel untuk akses cepat & tampilan layar penuh.</div>
+    </div>
+    <div class="pwa-actions">
+      <button type="button" id="btnTriggerInstall" class="btn-pwa-install">Instal</button>
+      <button type="button" id="btnDismissInstall" class="btn-pwa-close">Nanti</button>
+    </div>
+  </div>
+
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
+    let deferredPrompt = null;
+    const banner = document.getElementById('pwaInstallBanner');
+    const installBtn = document.getElementById('btnTriggerInstall');
+    const closeBtn = document.getElementById('btnDismissInstall');
+    const descEl = document.getElementById('pwaInstallDesc');
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isDismissed = sessionStorage.getItem('pwa_banner_closed') === '1';
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone && !isDismissed) {
+        banner.style.display = 'flex';
+      }
+    });
+
+    // Dukungan khusus pengguna iPhone/iPad (Safari)
+    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    if (isIos && !isStandalone && !isDismissed) {
+      descEl.innerHTML = 'Ketuk ikon <strong>Bagikan (Share)</strong> di bawah lalu pilih <strong>Tambahkan ke Layar Utama</strong>.';
+      installBtn.style.display = 'none';
+      banner.style.display = 'flex';
+    }
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      banner.style.display = 'none';
+    });
+
+    closeBtn.addEventListener('click', () => {
+      banner.style.display = 'none';
+      sessionStorage.setItem('pwa_banner_closed', '1');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      banner.style.display = 'none';
+    });
   </script>
 </body>
 </html>
